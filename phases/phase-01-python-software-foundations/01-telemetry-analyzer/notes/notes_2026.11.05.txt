@@ -1,0 +1,59 @@
+=== Code Review of `sample_file_open.py` ===
+
+I last worked on this project on 9/17. The file I was working out of was "sample_file_open.py". In it, I learned how to use try/except blocks for file reads. I read through the file and ran it to remind myself of what the codes does.
+
+The file is built around the function parseLine(). This function accepts:
+ - keyword:str 		> the search term that `parseLine()` looks for
+ - line_contents:str 	> the line that `parseLine()` will search
+ - lineNum_in_file:int	> the line no. in the file that corresponds to `line_contents`
+ - keyword_count:int	> the no. times `parseLine()` found `keyword`
+
+`parseLine()` returns `keyword_count`, or the number of times `keyword` occurs in the input file
+
+`sample_file_open.py` acts as a wrapper around `parseLine()` in that it imports the file defined in `fooFilePath` as a readable file object. It first checks that the file exists in the try block. If the file does not exist, then the except block throws a `FileNotFoundError` and prints a statement telling the user to check the filename or destination since the since does not seem to exist.
+
+If `fooFilePath` is a valid file path, then it increments the line number then reads the first line from the file, using the built-in function file.readline(). Per the Python documentation at https://docs.python.org/3/tutorial/inputoutput.html, file.readline() reads the line and the trailing newline character (\n). This is what file.readline() uses to determine if there are more lines to read. A blank line returns as `''`, but actually it will also include the newline character if there is another line in the file. `sample_file_open.py` will continue reading new lines as long as it encounters a newline character at the end of the line read. If file.readline() does not detect a newline character at the end of a line it read, then this denotes the end of file. Therefore `sample_file_read.py` flags that it reached the end of the file by asserting `lastLIne = True`. 
+
+If the line returns anything, then `sample_file_open.py` passes the line, along with the current line number, search keyword and current keyword count to `parseLine()`. `parseLine()` will execute the search and return the keyword count file one line at a time, then passes the line into Then `sample_file_open.py` feeds each line sequentially into `parseLine()`.
+
+I just realized an error in my `try` block. I should be adding the current keyword count to the output of `parseLine()` for each iteration through the `while` loop. Right now `keyword_count` gets overwritten by the current value of `parseLine()`, whereas what I want to do is to setup an accumulator. I can fix this by replacing `=` with `+=`. 
+
+Let's test this hypothesis below, as I should ALWAYS test my hypothesis, not just jump to conclusions.
+[My hypothesis was incorrect]
+
+=== Thought Experiment ===
+
+Suppose my search term is 'foo' and my input file is:
+	foo
+	foo
+	blah blah blah
+
+The first run through the while loop
+  - lineNumber = 1
+  - content = 'foo'
+  - if-else statement evaluates to else, so invoke parseLine() on 'foo'
+    - parseLine(keyword:'foo', content:'foo', lineNumber:1, keyword_count:0)
+      - keyword index returns 0, since the term occurs at the beginning of the line
+      - keyword_count = 0 + 1 = 1
+      - ...
+      - return keyword_count = 1
+
+The second run through the while loop
+  - lineNumber = 2
+  - content = 'foo'
+  - if-else statement evaluates to else, so invoke parseLine() on 'foo'
+    - parseLine(keyword:'foo', content:'foo', lineNumber:2, keyword_count:1)
+      - keyword index returns 0, since the term occurs at the beginning of the line
+      - keyword_count = 1 + 1 = 2
+      - ...
+      - return keyword_count = 2
+
+The third run through the while loop
+  - lineNumber = 3
+  - content = 'blah blah blah'
+  - if-else statement evaluates to else, so invoke parseLine() on 'foo'
+    - parseLine(keyword:'foo', content:'foo', lineNumber:2, keyword_count:2)
+      - keyword index returns -1, since the term does not occur in the line
+      - return keyword_count = 2
+
+By working through this, I see that I handle incrementing `keyword_count` inside of `parseLine()` because I assume that a wrapper function will feed the overall keyword count into the line parsing function. My hypothesis was incorrect. So my implementation assumes a wrapper function to feed the file in line-by-line and to track the metrics across the file.

@@ -133,3 +133,65 @@ Windows Event Log export, decide on the stray `foo`/`~$curriculum_plan.xlsx` fil
 fill in the Week 1 README's "What I Learned" section.
 
 ---
+
+## 2026-11-05 — Telemetry Analyzer: the fix I almost made was wrong
+
+**Time spent**: ~30 min solo code reading + ~25 min Q&A
+
+**What I did**: Came back to `sample_file_open.py` after seven weeks, reread it, and wrote a
+description of what it does. Thought I'd found a bug (`=` should be `+=` on the counter), so I
+hand-traced a three-line file instead of editing. The trace showed the original was already correct.
+
+**What I learned**:
+- `parseLine()` takes the running total and returns the updated total, so `=` is right and `+=` would double count.
+- `''` (empty string, what `readline()` returns at EOF) is not `None`.
+- `try` doesn't check first; it attempts and `except` handles the failure.
+- Missing-file path prints a clear message but exits 0, so a pipeline would see success.
+- `str.find()` returns only the first match, so the counter counts lines with a match, not occurrences.
+
+**Blog angle**: "Trace it before you fix it": a confident one-character fix that the thought
+experiment disproved, and why writing notes while reading beats trusting memory.
+
+**Full teaching notes**: `phases/phase-01-python-software-foundations/01-telemetry-analyzer/notes/session-notes-2026-11-05.md`
+
+**Next**: fix up my notes, decide exit-status behavior, decide lines vs occurrences, then
+look at the Event Log export before running the search.
+
+---
+
+## 2026-11-12 — Switched to the XML export; namespaces
+
+**Did**: Compared the XML, CSV and text exports and chose XML (each `<Event>` nests its whole
+message, so no line-based record guessing). Walked the tree in the REPL. `find('Event')` returned
+`None` because the real tag is `{http://schemas.microsoft.com/win/2004/08/events/event}Event`.
+
+**Learned**:
+- ElementTree prefixes every tag inside an element that has `xmlns` with the namespace URL in braces.
+- `find` needs an exact tag match; the `namespaces` dict or the `{*}` wildcard avoids pasting the URL.
+- An element acts like a list of its children, so `root[0][1]` is the second child of the first event.
+
+**Blog angle**: "Why `find` returned None for a tag I could see": print what the library holds.
+
+**Full teaching notes**: `phases/phase-01-python-software-foundations/01-telemetry-analyzer/notes/session-notes-2026-11-12.md`
+
+**Next**: match `<Event>` without the URL, count with `findall` (predict vs 1,386), print EventID, level, message.
+
+---
+
+## 2026-11-30 — Read the docs first: ElementTree
+
+**Did**: Read the `xml.etree.ElementTree` docs and followed their tutorial in the REPL with the docs' `country_data.xml`, then explored on my own. Kept `XML_parsing_scratchpad.py` open to record API patterns for the log parser. (Laptop battery died; logged afterward from the scratchpad and REPL history.)
+
+**Learned**:
+- Reading the docs beats exploring by hand; on 11/12 I rediscovered what the docs say up front.
+- ElementTree has two classes: `ElementTree` (whole document) and `Element` (one node), each with its own attributes and methods.
+- `root = ET.parse(path).getroot()`; `root.tag`, `root.attrib`, `root[0]`, and `for child in root` all work on an `Element`.
+- `vars()` and `__dict__` did not list attributes on either class; the docs' for loop was my way in.
+
+**Blog angle**: "I could have learned faster by reading the docs": use docs plus a REPL together, and keep a scratchpad of working patterns.
+
+**Full teaching notes**: `phases/phase-01-python-software-foundations/01-telemetry-analyzer/notes/session-notes-2026-11-30.md`
+
+**Next**: back to the event log: match `<Event>` without the URL, `findall` count (predict vs 1,386), print EventID, level, message.
+
+---

@@ -1,0 +1,76 @@
+import xml.etree.ElementTree as ET
+tree = ET.parse(".\data\Windows-System-Event-Log_20260911_130622.xml")
+tree = ET.parse(".\\data\Windows-System-Event-Log_20260911_130622.xml")
+tree = ET.parse(".\\data\\Windows-System-Event-Log_20260911_130622.xml")
+tree = ET.fromstring("<?xml version="1.0"?>
+
+<data>
+
+    <country name="Liechtenstein">
+
+        <rank>1</rank>
+
+        <year>2008</year>
+
+        <gdppc>141100</gdppc>
+
+        <neighbor name="Austria" direction="E"/>
+
+        <neighbor name="Switzerland" direction="W"/>
+
+    </country>
+
+    <country name="Singapore">
+
+        <rank>4</rank>
+
+        <year>2011</year>
+
+        <gdppc>59900</gdppc>
+
+        <neighbor name="Malaysia" direction="N"/>
+
+    </country>
+
+    <country name="Panama">
+
+        <rank>68</rank>
+
+        <year>2011</year>
+
+        <gdppc>13600</gdppc>
+
+        <neighbor name="Costa Rica" direction="W"/>
+
+        <neighbor name="Colombia" direction="E"/>
+
+    </country>
+
+</data>")
+
+tree = ET.parse(".\\country_data.xml")
+class(tree)
+class(1)
+type(tree)
+root = tree.getroot()
+type(root)
+root.tag()
+print(vars(root))
+root
+type(root)
+root.__dict__
+print(vars(root))
+print(vars(xml.etree.ElementTree.Element))
+tree
+root.tag
+root.attrib
+root[1].tag
+root[2].tag
+root[0].tag
+root[3].tag
+for child in root:
+    print(child.tag, child.attrib)
+
+root[0].attrib
+
+>>>
