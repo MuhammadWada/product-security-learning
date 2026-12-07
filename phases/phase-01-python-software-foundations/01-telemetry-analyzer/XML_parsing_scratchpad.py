@@ -32,7 +32,7 @@ print(root.tag)
 print('Evaluating root.attrib. Given that root = <data>, it should return an empty dictionary, or {}.')
 print(root.attrib)
 
-print('Evaluating len(root). Given that there are three elements one level below root, and each of these level one elements has either four or five children elements, I expect a two dimentional list [[1,5], [1,4], [1,5]]')
+print('Evaluating len(root). Given that there are three elements one level below root, the result should be 3.')
 print(len(root)
       )
 print('Evaluating root[1].tag. Given that root[1] = <country name="Singapore">, it should return the tag name "country".')
@@ -43,3 +43,28 @@ print(root[1][0].text)
 
 print('Evaluating root[1].attrib on the next line. Given that root[1] = <country name="Singapore">, it should return a dictionary {name : Singapore}')
 print(root[1].attrib)
+
+# Print out each country name attribute
+# there are three elements below root. The "name" attribute in the <country> tag lists the name of the country. 
+# The <country> resides one level below root, so we can access this using root[i]
+# Output:
+#     {'name': 'Liechtenstein'}
+#     {'name': Singapore}
+#     {'name': Panama}
+# If I want to just print the name, then I can pass in the 'name' key into the dictionary to return the country name (value)
+
+for child in root:
+    print(child.attrib)
+    print(child.attrib['name']) # only if you want to see the actual country name
+
+# =========================================================================== #
+print('===========================================================================')
+print('')
+print('Loading Windows-System-Event-Log_20260911_130622.xml.......................')
+
+tree = ET.parse('.\\data\Windows-System-Event-Log_20260911_130622.xml')
+root = tree.getroot()
+# I expect root.tag to return 'Events'
+print('Determining the number of records by evaluating len(root)..................')
+num_records = len(root)
+print(f'The length of the event log is {num_records}.')
